@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>/* Toujours ouvrir la page en haut : empêche les navigateurs mobiles (Safari iOS, webviews Instagram/WhatsApp) de restaurer le scroll tout en bas. Doit s'exécuter le plus tôt possible. */if('scrollRestoration' in history){history.scrollRestoration='manual';}</script>
 <title>City Chicken — Rôtisserie au charbon de bois · Anderlecht</title>
 <meta name="description" content="City Chicken — poulet rôti au charbon de bois à Anderlecht. Assiettes, durums, à emporter. Sur place ou à emporter, 7j/7 de 12h à 23h. Commande directe sans intermédiaire.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -586,6 +587,9 @@ footer{background:#0a090d;border-top:1px solid var(--line);padding:46px 0 110px}
 </div>
 
 <script>
+// Forcer le retour en haut au chargement et lors d'un retour via cache (bfcache)
+window.scrollTo(0,0);
+window.addEventListener('pageshow',function(){window.scrollTo(0,0);});
 // year
 // hero video adapte mobile (recadrage carre)
 (function(){var v=document.querySelector('.hero-video');if(v&&window.matchMedia('(max-width:600px)').matches){v.poster='media/hero-mobile-poster.jpg';v.innerHTML='<source src="media/hero-mobile.mp4" type="video/mp4">';v.load();}})();
