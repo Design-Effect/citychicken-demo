@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>City Chicken — Espace restaurant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#13100e;--panel:#201b17;--panel2:#241e19;--line:rgba(255,255,255,.09);
+  --red:#a3262b;--red2:#b8474b;--gold:#c79a3e;--cream:#f2ece1;--muted:#a59a8a;
+  --green:#1f9d57;--blue:#3b73c4;--amber:#d99524;--radius:14px;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Figtree',system-ui,sans-serif;background:var(--ink);color:var(--cream);line-height:1.45}
+h1,h2,h3{font-family:'Baloo 2',cursive;line-height:1.1}
+button{font-family:inherit;cursor:pointer}
+input,select{font-family:inherit}
+/* ---- LOGIN ---- */
+#login{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 50% 30%,#241e19,#100d0b)}
+.login-box{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:20px;padding:34px 28px;max-width:380px;width:100%;text-align:center}
+.login-box .logo{font-family:'Baloo 2';font-weight:800;font-size:1.6rem;margin-bottom:2px}
+.login-box .logo b{color:var(--red2)}
+.login-box .sub{color:var(--muted);font-size:.85rem;margin-bottom:22px}
+.login-box input{width:100%;background:var(--ink);border:1px solid var(--line);color:var(--cream);border-radius:10px;padding:13px;font-size:1rem;text-align:center;letter-spacing:.1em}
+.login-box button{width:100%;background:var(--red);color:#fff;border:none;font-family:'Baloo 2';font-weight:700;font-size:1.05rem;padding:13px;border-radius:10px;margin-top:12px}
+.login-err{color:var(--red2);font-size:.85rem;margin-top:10px;min-height:1.2em}
+.login-hint{color:var(--muted);font-size:.74rem;margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+/* ---- APP ---- */
+#app{display:none}
+.topbar{position:sticky;top:0;z-index:30;background:rgba(19,16,14,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:14px;padding:12px 18px}
+.topbar .brand{font-family:'Baloo 2';font-weight:800;font-size:1.2rem}.topbar .brand b{color:var(--red2)}
+.topbar .nav{display:flex;gap:6px;margin-left:8px}
+.topbar .nav button{background:var(--panel);border:1px solid var(--line);color:var(--cream);font-family:'Baloo 2';font-weight:600;padding:7px 14px;border-radius:999px}
+.topbar .nav button.active{background:var(--red);border-color:transparent;color:#fff}
+.topbar .right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.pill{font-size:.74rem;color:var(--muted);border:1px solid var(--line);padding:6px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:6px}
+.pill.on{color:var(--green);border-color:rgba(31,157,87,.5)}
+.icon-btn{background:var(--panel);border:1px solid var(--line);color:var(--cream);width:36px;height:36px;border-radius:9px;font-size:1rem}
+.logout{background:none;border:none;color:var(--muted);font-size:.82rem}
+main{max-width:1280px;margin:0 auto;padding:18px}
+/* Filtres commandes */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.filters button{background:var(--panel);border:1px solid var(--line);color:var(--cream);padding:8px 14px;border-radius:999px;font-weight:600;font-size:.88rem}
+.filters button.active{background:var(--cream);color:#1a1613;border-color:transparent}
+.filters .cnt{opacity:.6;font-size:.78rem}
+/* Grille commandes */
+.orders{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.order{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:var(--radius);padding:15px;border-left:5px solid var(--muted);position:relative}
+.order.s-nouvelle{border-left-color:var(--red2);animation:pop .4s ease}
+.order.s-preparation{border-left-color:var(--amber)}
+.order.s-prete{border-left-color:var(--green)}
+.order.s-terminee{border-left-color:#555;opacity:.6}
+@keyframes pop{0%{transform:scale(.96);box-shadow:0 0 0 0 rgba(184,71,75,.5)}100%{transform:scale(1)}}
+.order .oh{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
+.order .code{font-family:'Baloo 2';font-weight:800;font-size:1.3rem}
+.order .when{color:var(--muted);font-size:.76rem;margin-left:auto}
+.order .who{font-weight:600;margin-bottom:4px}
+.order .mode{display:inline-block;font-size:.72rem;color:var(--gold);border:1px solid rgba(199,154,62,.4);padding:2px 8px;border-radius:999px;margin-bottom:8px}
+.order ul{list-style:none;margin:6px 0;padding:0}
+.order li{display:flex;justify-content:space-between;gap:8px;font-size:.9rem;padding:3px 0;border-bottom:1px dotted rgba(255,255,255,.08)}
+.order li .q{color:var(--gold);font-weight:700}
+.order .note{background:rgba(217,149,36,.12);border:1px solid rgba(217,149,36,.3);color:#f0d9a8;font-size:.82rem;padding:6px 9px;border-radius:8px;margin:8px 0}
+.order .total{display:flex;justify-content:space-between;font-family:'Baloo 2';font-weight:800;font-size:1.1rem;margin:8px 0 12px}
+.order .total .v{color:var(--gold)}
+.order .actions{display:flex;gap:8px;flex-wrap:wrap}
+.order .actions button{flex:1;border:none;font-family:'Baloo 2';font-weight:700;font-size:.88rem;padding:10px;border-radius:9px;min-width:96px}
+.bt-accept{background:var(--amber);color:#241a08}.bt-ready{background:var(--green);color:#062e16}
+.bt-done{background:#3a332c;color:var(--cream)}.bt-cancel{background:none;border:1px solid var(--line)!important;color:var(--muted);flex:0 0 auto!important}
+.empty{text-align:center;color:var(--muted);padding:60px 20px}
+.empty .big{font-size:2.4rem;margin-bottom:8px}
+/* ---- Menu editor ---- */
+.menu-admin h2{margin-bottom:4px}.menu-admin .lead{color:var(--muted);font-size:.88rem;margin-bottom:18px}
+.mcat{margin-bottom:24px}
+.mcat h3{font-size:1.15rem;color:var(--gold);margin-bottom:10px;display:flex;align-items:center;gap:10px}
+.mrow{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.mrow.off{opacity:.5}
+.mrow .nm{flex:1;background:transparent;border:none;color:var(--cream);font-size:.95rem;font-weight:600;padding:4px}
+.mrow .nm:focus{outline:1px solid var(--line);border-radius:6px;background:var(--ink)}
+.mrow .pwrap{display:flex;align-items:center;gap:4px}
+.mrow .pr{width:70px;background:var(--ink);border:1px solid var(--line);color:var(--gold);font-family:'Baloo 2';font-weight:700;text-align:right;border-radius:8px;padding:6px 8px}
+.mrow .unit{color:var(--muted);font-size:.8rem;min-width:34px}
+.mrow .toggle{border:1px solid var(--line);background:var(--ink);color:var(--muted);font-size:.74rem;padding:6px 10px;border-radius:999px;white-space:nowrap}
+.mrow .toggle.on{color:var(--green);border-color:rgba(31,157,87,.5)}
+.menu-admin .savebar{position:sticky;bottom:0;background:rgba(19,16,14,.96);border-top:1px solid var(--line);padding:14px 0;margin-top:10px;display:flex;gap:10px;align-items:center}
+.menu-admin .savebar .msg{color:var(--green);font-size:.86rem}
+.btn-save{background:var(--green);color:#062e16;border:none;font-family:'Baloo 2';font-weight:800;padding:12px 22px;border-radius:10px}
+.btn-reset{background:none;border:1px solid var(--line);color:var(--muted);padding:11px 16px;border-radius:10px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--green);color:#062e16;font-family:'Baloo 2';font-weight:700;padding:12px 22px;border-radius:12px;z-index:80;transition:transform .35s ease;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+  <div class="login-box">
+    <div class="logo">city<b>Chicken</b></div>
+    <div class="sub">Espace restaurant — réservé au personnel</div>
+    <form id="loginForm">
+      <input id="pwd" type="password" placeholder="Mot de passe" autocomplete="off">
+      <button type="submit">Entrer</button>
+      <div class="login-err" id="loginErr"></div>
+    </form>
+    <div class="login-hint">🔒 Prototype — mot de passe de démo : <b>citychicken</b><br>(la vraie version utilisera un login sécurisé Supabase)</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="topbar">
+    <span class="brand">city<b>Chicken</b></span>
+    <div class="nav">
+      <button data-view="orders" class="active">Commandes</button>
+      <button data-view="menu">Menu &amp; prix</button>
+    </div>
+    <div class="right">
+      <span class="pill" id="wakePill" title="Garder l'écran allumé">🌙 Écran</span>
+      <button class="icon-btn" id="soundBtn" title="Son des nouvelles commandes">🔔</button>
+      <button class="logout" id="logoutBtn">Quitter</button>
+    </div>
+  </div>
+
+  <main>
+    <!-- VUE COMMANDES -->
+    <section id="view-orders">
+      <div class="filters" id="filters"></div>
+      <div class="orders" id="orders"></div>
+    </section>
+
+    <!-- VUE MENU -->
+    <section id="view-menu" class="menu-admin" style="display:none">
+      <h2>Menu &amp; prix</h2>
+      <p class="lead">Modifiez les noms, les prix et la disponibilité. « Épuisé » masque le plat côté client. Pensez à enregistrer.</p>
+      <div id="menuEditor"></div>
+      <div class="savebar">
+        <button class="btn-save" id="saveMenu">Enregistrer les modifications</button>
+        <button class="btn-reset" id="resetMenu">Réinitialiser</button>
+        <span class="msg" id="saveMsg"></span>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="menu.js"></script>
+<script src="store.js"></script>
+<script>
+const E = CCStore.euro;
+const PWD = 'citychicken'; // prototype uniquement
+const STATUS = { nouvelle:'Nouvelle', preparation:'En préparation', prete:'Prête', terminee:'Terminée' };
+
+/* ---------- LOGIN ---------- */
+function isAuthed(){ return sessionStorage.getItem('cc_admin') === '1'; }
+function showApp(){ document.getElementById('login').style.display='none'; document.getElementById('app').style.display='block'; renderAll(); }
+document.getElementById('loginForm').addEventListener('submit', e => {
+  e.preventDefault();
+  if (document.getElementById('pwd').value === PWD) { sessionStorage.setItem('cc_admin','1'); showApp(); }
+  else { document.getElementById('loginErr').textContent = 'Mot de passe incorrect.'; }
+});
+document.getElementById('logoutBtn').addEventListener('click', () => { sessionStorage.removeItem('cc_admin'); location.reload(); });
+if (isAuthed()) showApp();
+
+/* ---------- NAVIGATION ---------- */
+document.querySelectorAll('.nav button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.nav button').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  const v = b.dataset.view;
+  document.getElementById('view-orders').style.display = v==='orders' ? 'block':'none';
+  document.getElementById('view-menu').style.display   = v==='menu' ? 'block':'none';
+  if (v==='menu') renderMenuEditor();
+}));
+
+/* ---------- SON ---------- */
+let soundOn = true;
+const soundBtn = document.getElementById('soundBtn');
+soundBtn.addEventListener('click', () => { soundOn = !soundOn; soundBtn.style.opacity = soundOn?1:.4;
+  soundBtn.title = soundOn?'Son activé':'Son coupé'; if (soundOn) beep(); });
+function beep(){
+  try {
+    const ac = new (window.AudioContext||window.webkitAudioContext)();
+    [0,0.18].forEach((t,i)=>{ const o=ac.createOscillator(),g=ac.createGain();
+      o.type='sine'; o.frequency.value = i?1180:880; o.connect(g); g.connect(ac.destination);
+      g.gain.setValueAtTime(0.001, ac.currentTime+t);
+      g.gain.exponentialRampToValueAtTime(0.35, ac.currentTime+t+0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime+t+0.16);
+      o.start(ac.currentTime+t); o.stop(ac.currentTime+t+0.17); });
+  } catch(e){}
+}
+
+/* ---------- WAKE LOCK (garder l'écran allumé) ---------- */
+let wakeLock = null, wakeOn = false;
+const wakePill = document.getElementById('wakePill');
+wakePill.addEventListener('click', toggleWake);
+async function toggleWake(){
+  if (!('wakeLock' in navigator)) { showToast("Non supporté par ce navigateur"); return; }
+  if (wakeOn) { try{ await wakeLock.release(); }catch(e){} wakeLock=null; wakeOn=false; }
+  else { try { wakeLock = await navigator.wakeLock.request('screen'); wakeOn=true;
+    wakeLock.addEventListener('release', ()=>{ wakeOn=false; updWake(); }); } catch(e){ showToast("Activation refusée"); } }
+  updWake();
+}
+function updWake(){ wakePill.classList.toggle('on', wakeOn); wakePill.textContent = wakeOn?'☀️ Écran allumé':'🌙 Écran'; }
+document.addEventListener('visibilitychange', async () => {
+  if (wakeOn && document.visibilityState === 'visible' && !wakeLock) {
+    try { wakeLock = await navigator.wakeLock.request('screen'); } catch(e){}
+  }
+});
+
+/* ---------- COMMANDES ---------- */
+let filter = 'actives';
+const FILTERS = [
+  { id:'actives',     label:'À traiter',  match:o => o.status!=='terminee' && o.status!=='annulee' },
+  { id:'nouvelle',    label:'Nouvelles',  match:o => o.status==='nouvelle' },
+  { id:'preparation', label:'En prépa',   match:o => o.status==='preparation' },
+  { id:'prete',       label:'Prêtes',     match:o => o.status==='prete' },
+  { id:'terminee',    label:'Terminées',  match:o => o.status==='terminee' }
+];
+let lastNewIds = new Set();
+
+function timeAgo(iso){
+  const s = Math.floor((Date.now()-new Date(iso))/1000);
+  if (s<60) return "à l'instant";
+  const m = Math.floor(s/60); if (m<60) return `il y a ${m} min`;
+  return new Date(iso).toLocaleTimeString('fr-BE',{hour:'2-digit',minute:'2-digit'});
+}
+function renderFilters(orders){
+  document.getElementById('filters').innerHTML = FILTERS.map(f => {
+    const n = orders.filter(f.match).length;
+    return `<button data-f="${f.id}" class="${f.id===filter?'active':''}">${f.label} <span class="cnt">${n}</span></button>`;
+  }).join('');
+}
+function renderOrders(){
+  const orders = CCStore.getOrders().slice().reverse();
+  renderFilters(orders);
+  const f = FILTERS.find(x=>x.id===filter);
+  const list = orders.filter(f.match);
+  const el = document.getElementById('orders');
+  if (!list.length){ el.innerHTML = `<div class="empty"><div class="big">🍗</div>Aucune commande ${filter==='actives'?'à traiter':''} pour le moment.</div>`; return; }
+  el.innerHTML = list.map(o => `
+    <div class="order s-${o.status}">
+      <div class="oh"><span class="code">${o.code}</span><span class="when">${timeAgo(o.createdAt)}</span></div>
+      <div class="who">${o.name||'Client'}</div>
+      <span class="mode">${o.mode}${o.heure?` · ${o.heure}`:''}</span>
+      <ul>${o.items.map(i=>`<li><span><span class="q">${i.qty}×</span> ${i.name}</span><span>${E(i.price*i.qty)}</span></li>`).join('')}</ul>
+      ${o.note?`<div class="note">📝 ${o.note}</div>`:''}
+      <div class="total"><span>Total</span><span class="v">${E(o.total)}</span></div>
+      <div class="actions">${actionsFor(o)}</div>
+    </div>`).join('');
+}
+function actionsFor(o){
+  if (o.status==='nouvelle') return `<button class="bt-accept" data-id="${o.id}" data-to="preparation">Accepter</button><button class="bt-cancel" data-id="${o.id}" data-to="annulee">Refuser</button>`;
+  if (o.status==='preparation') return `<button class="bt-ready" data-id="${o.id}" data-to="prete">Prête</button>`;
+  if (o.status==='prete') return `<button class="bt-done" data-id="${o.id}" data-to="terminee">Remise au client</button>`;
+  return `<button class="bt-cancel" data-id="${o.id}" data-to="nouvelle">Rouvrir</button>`;
+}
+document.getElementById('orders').addEventListener('click', e => {
+  const b = e.target.closest('button[data-id]'); if(!b) return;
+  CCStore.setStatus(b.dataset.id, b.dataset.to);
+});
+document.getElementById('filters').addEventListener('click', e => {
+  const b = e.target.closest('button[data-f]'); if(!b) return; filter = b.dataset.f; renderOrders();
+});
+
+// Détecte les nouvelles commandes -> son + toast
+function checkNew(){
+  const ids = new Set(CCStore.getOrders().filter(o=>o.status==='nouvelle').map(o=>o.id));
+  let fresh = false;
+  ids.forEach(id => { if (!lastNewIds.has(id)) fresh = true; });
+  if (fresh && lastNewIds.size >= 0 && document.getElementById('app').style.display==='block') {
+    if (soundOn) beep();
+    showToast('🔔 Nouvelle commande !');
+  }
+  lastNewIds = ids;
+}
+
+/* ---------- ÉDITEUR MENU ---------- */
+let draftMenu = null;
+function renderMenuEditor(){
+  draftMenu = CCStore.getMenu();
+  document.getElementById('menuEditor').innerHTML = draftMenu.categories.map(c => `
+    <div class="mcat"><h3>${c.label}</h3>
+      ${c.items.map(it => `
+        <div class="mrow ${it.available?'':'off'}" data-cat="${c.id}" data-id="${it.id}">
+          <input class="nm" value="${(it.name||'').replace(/"/g,'&quot;')}">
+          <div class="pwrap"><input class="pr" type="number" step="0.5" min="0" value="${it.price}"><span class="unit">€${it.unit?' '+it.unit:''}</span></div>
+          <button class="toggle ${it.available?'on':''}" type="button">${it.available?'Disponible':'Épuisé'}</button>
+        </div>`).join('')}
+    </div>`).join('');
+}
+document.getElementById('menuEditor').addEventListener('click', e => {
+  const t = e.target.closest('.toggle'); if(!t) return;
+  const row = t.closest('.mrow'); const item = findDraft(row.dataset.cat, row.dataset.id);
+  item.available = !item.available;
+  t.classList.toggle('on', item.available); t.textContent = item.available?'Disponible':'Épuisé';
+  row.classList.toggle('off', !item.available);
+});
+function findDraft(catId,id){ const c=draftMenu.categories.find(x=>x.id===catId); return c.items.find(i=>i.id===id); }
+function syncDraftFromInputs(){
+  document.querySelectorAll('#menuEditor .mrow').forEach(row => {
+    const it = findDraft(row.dataset.cat, row.dataset.id);
+    it.name = row.querySelector('.nm').value.trim() || it.name;
+    const p = parseFloat(row.querySelector('.pr').value); if (!isNaN(p)) it.price = p;
+  });
+}
+document.getElementById('saveMenu').addEventListener('click', () => {
+  syncDraftFromInputs(); CCStore.saveMenu(draftMenu);
+  document.getElementById('saveMsg').textContent = '✓ Enregistré — le menu est à jour côté client.';
+  showToast('Menu enregistré');
+  setTimeout(()=>document.getElementById('saveMsg').textContent='', 4000);
+});
+document.getElementById('resetMenu').addEventListener('click', () => {
+  if (confirm('Réinitialiser le menu aux valeurs par défaut ?')) { CCStore.resetMenu(); renderMenuEditor(); showToast('Menu réinitialisé'); }
+});
+
+/* ---------- TOAST + RENDER GLOBAL ---------- */
+let toastT;
+function showToast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2600); }
+function renderAll(){ lastNewIds = new Set(CCStore.getOrders().filter(o=>o.status==='nouvelle').map(o=>o.id)); renderOrders(); }
+
+CCStore.on('orders', () => { checkNew(); renderOrders(); });
+// rafraîchit les horodatages "il y a X min"
+setInterval(() => { if (document.getElementById('view-orders').style.display!=='none') renderOrders(); }, 30000);
+</script>
+</body>
+</html>
