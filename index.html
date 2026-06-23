@@ -3,7 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script>/* Toujours ouvrir la page en haut : empêche les navigateurs mobiles (Safari iOS, webviews Instagram/WhatsApp) de restaurer le scroll tout en bas. Doit s'exécuter le plus tôt possible. */if('scrollRestoration' in history){history.scrollRestoration='manual';}</script>
+<script>/* Toujours ouvrir la page en haut. Doit s'exécuter le plus tôt possible.
+   1) On neutralise une ancre presente dans l'URL au chargement (ex: .../#infos
+      dans un lien partage WhatsApp) pour empecher le saut automatique vers la section.
+      Les liens de navigation interne (#menu, #infos...) continuent de fonctionner au clic.
+   2) On desactive la restauration du scroll par les navigateurs mobiles. */
+if(location.hash){history.replaceState(null,'',location.pathname+location.search);}
+if('scrollRestoration' in history){history.scrollRestoration='manual';}</script>
 <title>City Chicken — Rôtisserie au charbon de bois · Anderlecht</title>
 <meta name="description" content="City Chicken — poulet rôti au charbon de bois à Anderlecht. Assiettes, durums, à emporter. Sur place ou à emporter, 7j/7 de 12h à 23h. Commande directe sans intermédiaire.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
